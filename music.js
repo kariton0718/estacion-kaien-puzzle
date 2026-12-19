@@ -47,21 +47,28 @@ const music=(()=>{
     }
   }
   const sounds={
-    tap:[[720,960,.055,.29]], move:[[495,640,.065,.21]],
+    tap:[[720,960,.048,.21]],
+    // Rounded mallet attack, a short inharmonic overtone and a soft plucked tail.
+    move:[[597,523,.132,.49],[1620,1520,.042,.14],[1046,1046,.085,.085,.005]],
     block:[[160,83,.095,.68]],
-    gate:[[660,660,.17,.56],[990,990,.24,.46,.065]],
+    gate:[[660,660,.145,.51],[990,990,.19,.42,.048],[1319,1319,.162,.23,.093]],
     finale:[[523,523,.18,.45],[659,659,.19,.42,.07],[784,784,.23,.4,.14],[1046,1046,.38,.45,.22]]
   };
+  const last=Object.create(null);
   function play(name){
     if(!enabled||!level||!ctx||ctx.state!=='running')return;
+    const now=ctx.currentTime;
+    const gap={tap:.062,block:.085,move:.045,gate:.055,finale:0}[name];
+    if(now-(last[name]??-1)<gap)return;
+    last[name]=now;
     for(const [from,to,duration,gain,delay=0] of sounds[name]){
-      if(active.size>=8){const first=active.values().next().value;first.stop();active.delete(first);}
+      if(active.size>=7){const first=active.values().next().value;first.stop();active.delete(first);}
       const osc=ctx.createOscillator(),env=ctx.createGain(),t=ctx.currentTime+delay;
       osc.type=name==='block'?'triangle':'sine';
       osc.frequency.setValueAtTime(from,t);
       osc.frequency.exponentialRampToValueAtTime(to,t+duration);
       env.gain.setValueAtTime(0,t);
-      env.gain.linearRampToValueAtTime(gain,t+.006);
+      env.gain.linearRampToValueAtTime(gain,t+(name==='move'?.003:.006));
       env.gain.exponentialRampToValueAtTime(.0001,t+duration);
       osc.connect(env);env.connect(effects);active.add(osc);
       osc.onended=()=>{active.delete(osc);osc.disconnect();env.disconnect();};

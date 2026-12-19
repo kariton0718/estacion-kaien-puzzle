@@ -15,7 +15,48 @@
   const dirs=['上','右','下','左'], arrows=['↑','→','↓','←'], dx=[0,1,0,-1], dy=[-1,0,1,0];
   const board=$('board'), game=$('game'), stages=$('stages');
   let stage, level, state, history, selection, drag, worker, guide, route, feedbackTimer;
-  const passed=new Set();
+  const logo=$('logo');
+  function fallbackTitle(){logo.hidden=true;logo.nextElementSibling.hidden=false;}
+  logo.addEventListener('error',fallbackTitle);
+  if(logo.complete&&!logo.naturalWidth)fallbackTitle();
+
+  const passed=new Set(), recordKey='kaien.cleared.v3';
+  function restore(){
+    try{
+      const values=JSON.parse(localStorage.getItem(recordKey)||'[]');
+      for(const n of values)if(Number.isInteger(n)&&n>0&&n<=levels.length)passed.add(n-1);
+    }catch{}
+  }
+  restore();
+  function save(){
+    restore();passed.add(stage);
+    try{localStorage.setItem(recordKey,JSON.stringify([...passed].map(i=>i+1)));}catch{}
+  }
+  function showPage(group){
+    [...stages.children].forEach((b,i)=>{b.hidden=Math.floor(i/5)!==group;});
+    $('page').textContent=group?'‹ 1–5':'6–10 ›';
+    $('page').setAttribute('aria-label',group?'ステージ1から5を表示':'ステージ6から10を表示');
+    $('page').onclick=()=>showPage(1-group);
+  }
+  const buzz=$('buzz');
+  const supportsBuzz=typeof navigator.vibrate==='function';
+  if(supportsBuzz){
+    const updateBuzz=()=>{$('vibration').hidden=reduced.matches;};
+    updateBuzz();
+    reduced.addEventListener?.('change',updateBuzz);
+    buzz.checked=true;
+    try{buzz.checked=localStorage.getItem('kaien.haptics')!=='off';}catch{}
+    buzz.onchange=()=>{
+      try{localStorage.setItem('kaien.haptics',buzz.checked?'on':'off');}catch{}
+      if(!buzz.checked)try{navigator.vibrate(0);}catch{}
+    };
+  }
+  function tactile(exited){
+    if(!supportsBuzz||$('vibration').hidden||!buzz.checked||reduced.matches||document.hidden)return;
+    try{
+      if(!navigator.vibrate(exited?[11,32,13]:7))$('vibration').hidden=true;
+    }catch{$('vibration').hidden=true;}
+  }
   let first=true;
   try {first=!localStorage.getItem('kaien.swipe.v3');} catch {}
   function dismissDemo(){
@@ -33,7 +74,7 @@
     'M181 170Q180 155 196 152Q213 154 204 167Q198 177 181 173Z M313 164Q318 156 331 163Q341 172 336 182Q316 188 313 164Z M204 192C201 134 313 135 314 194Q318 239 253 232Q207 228 204 192Z';
     return '<span class="portrait"><img draggable="false" src="./assets/sheep-a-large.png" alt=""><svg class="cloth" viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" d="'+fabric+'"/></svg></span>';
   }
-  const image=k=>k===0?pinkSheep():'<img draggable="false" alt="" src="./assets/'+pieces[k][0]+'.png">';
+  const image=k=>k===0?pinkSheep():k===4?'<span class="trio"><img draggable="false" alt="" src="./assets/story-trio.png"></span>':'<img draggable="false" alt="" src="./assets/'+pieces[k][0]+'.png">';
   const mark=k=>'<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="'+pieces[k][4]+'"/></svg>';
   const cell=p=>board.children[p];
   function animate(el,frames,duration=145){
@@ -99,7 +140,7 @@
     $('hint').setAttribute('aria-busy','true');
     const fallback=()=>show(solve(level,state,30000).path);
     try{
-      const current=new Worker('./hint.js?v=330');
+      const current=new Worker('./hint.js?v=340');
       worker=current;
       current.onmessage=e=>{if(worker===current)show(e.data);};
       current.onerror=()=>{if(worker===current)fallback();};
@@ -156,7 +197,8 @@
     $('steps').classList.toggle('low',movesLeft()<=3&&remaining>0);
     $('undo').disabled=!history.length;
     $('hint').disabled=!remaining||exhausted;
-    if(!remaining)passed.add(stage);
+    if(!remaining)save();
+    $('current').textContent='STAGE '+(stage+1);
     [...stages.children].forEach((b,i)=>{
       b.classList.toggle('passed',passed.has(i));
       b.setAttribute('aria-current',stage===i?'step':'false');
@@ -170,9 +212,9 @@
       $('result').textContent='開演まで あと'+remaining+'駒';
       $('next').textContent='再挑戦';
     }else if(!remaining){
-      $('bravo').textContent=stage===4?'千秋楽、開演！':'開演！';
+      $('bravo').textContent=stage===levels.length-1?'千秋楽、開演！':'開演！';
       $('result').textContent='STAGE '+(stage+1)+'　✦　'+history.length+'手で到着';
-      $('next').textContent=stage===4?'もう一度遊ぶ':'次のステージへ　→';
+      $('next').textContent=stage===levels.length-1?'もう一度遊ぶ':'次のステージへ　→';
     }
   }
   function sparkle(p,final){
@@ -191,6 +233,7 @@
   }
   function attempt(i,d,offset=[0,0],keyboard=false){
     if(!$('finish').hidden||movesLeft()<=0)return;
+    showPage(Math.floor(stage/5));
     const origin=state[i],next=step(level,state,i,d);
     if(!next){
       const piece=cell(origin).querySelector('.piece');
@@ -206,9 +249,10 @@
     if(route?.[0]?.[0]===i&&route[0][1]===d)route.shift();else route=null;
     selection=exited||movesLeft()===0?null:i;
     draw();
+    tactile(exited);
     if(!exited){
       const el=cell(to).querySelector('.piece');
-      animate(el,[{transform:delta},{transform:'none'}],140);
+      animate(el,[{transform:delta},{transform:'translateY(-3%) scale(1.065)',offset:.72},{transform:'none'}],155);
       music.play('move');
       if(keyboard&&movesLeft()>0)cell(to).focus({preventScroll:true});
     }else{
@@ -218,6 +262,7 @@
         const flight=animate(ghost,[{transform:delta},{transform:'scale(.78)',offset:.55},{transform:'translateY(-28%) scale(.12)',opacity:0}],210);
         if(flight)flight.onfinish=()=>ghost.remove();else ghost.remove();
       }
+      animate(cell(to).querySelector('.gate'),[{filter:'brightness(2.2)',opacity:1,boxShadow:'0 0 20px 6px #ffdc50'},{filter:'brightness(1.25)',opacity:.9,offset:.48},{filter:'saturate(.4)',opacity:.45}],260);
       animate($('cast').children[i],[{transform:'scale(.55)'},{transform:'scale(1.2)'},{transform:'none'}],290);
       music.play(final?'finale':'gate');sparkle(to,final);
       if(final){
@@ -234,7 +279,7 @@
   function start(index){
     clearGuide();cancelDrag();message();$('burst').replaceChildren();
     stage=index;level=levels[stage];state=level.start.slice();history=[];route=null;selection=null;
-    draw();if(first&&stage===0)reveal(0,0,true);
+    showPage(Math.floor(stage/5));draw();if(first&&stage===0)reveal(0,0,true);
   }
   function press(i){
     select(i);music.play('tap');

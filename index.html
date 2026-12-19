@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#121936">
 <title>開演パズル ｜ ESTACION 音の駅</title>
 <link rel="icon" href="./assets/sheep.svg">
-<link rel="stylesheet" href="./live.css?v=330">
-<script defer src="./rules.js?v=330"></script>
-<script defer src="./music.js?v=330"></script>
-<script defer src="./live.js?v=330"></script>
+<link rel="stylesheet" href="./live.css?v=340">
+<script defer src="./rules.js?v=340"></script>
+<script defer src="./music.js?v=340"></script>
+<script defer src="./live.js?v=340"></script>
 </head>
-<body data-build="3.3.0">
+<body data-build="3.4.0">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></symbol>
@@ -23,7 +23,7 @@
 </defs></svg>
 <main>
 <header>
- <div class="brand"><img src="./assets/sheep.svg" alt=""><div><div class="overline">ESTACION <b>音の駅</b></div><h1>開演<span>パズル</span></h1></div></div>
+ <div class="brand"><div class="overline"><img src="./assets/sheep.svg" alt=""> ESTACION <b>音の駅</b></div><h1><img id="logo" src="./assets/kaien-logo.webp" alt="開演パズル" width="880" height="235" fetchpriority="high"><span hidden>開演パズル</span></h1></div>
  <button class="circle" id="sound" aria-pressed="false" aria-label="音を入れる"><svg><use href="#speaker"/></svg></button>
  <button class="circle" id="help" aria-label="遊び方と音量">?</button>
 </header>
@@ -38,7 +38,7 @@
   <button id="next"></button><button id="recover" hidden>1手戻す</button><button id="listen" hidden>♪ 太陽の雫を聴く</button></div>
  </div>
 </div>
-<nav aria-label="ステージを選ぶ"><span>STAGE</span><div id="stages"></div><span id="steps" aria-live="polite"></span></nav>
+<nav aria-label="ステージを選ぶ"><button id="page" aria-controls="stages"></button><div id="stages"></div><div id="counter"><small id="current"></small><span id="steps" aria-live="polite"></span></div></nav>
 <div class="actions">
  <button id="undo"><svg><use href="#undo-icon"/></svg>1手戻す</button>
  <button id="reset"><svg><use href="#reset-icon"/></svg>やり直す</button>
@@ -54,6 +54,7 @@
  <p>動いた分だけ手数を使います。「1手戻す」で手数も戻ります。時間制限はありません。</p>
  <p>迷ったら「ヒント」で次の1手を確認できます。</p>
  <label>音量<input type="range" id="volume" min="0" max="100" value="52"><output id="amount">52%</output></label>
- <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.3.0</small>
+ <label id="vibration" hidden>振動<input type="checkbox" id="buzz"></label>
+ <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.4.0</small>
 </dialog>
 </body></html>
