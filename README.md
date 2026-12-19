@@ -1,2 +1,2 @@
 # estacion-kaien-puzzle
-ESTACION 音の駅｜開演パズル 公開テスト
+ESTACION 音の駅｜エスタシオンパズル 公開テスト

@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#121936">
-<title>開演パズル ｜ ESTACION 音の駅</title>
+<title>エスタシオンパズル</title>
 <link rel="icon" href="./assets/sheep.svg">
 <link rel="stylesheet" href="./live.css?v=342">
 <script defer src="./rules.js?v=340"></script>
 <script defer src="./music.js?v=370"></script>
-<link rel="stylesheet" href="./score.css?v=370">
+<link rel="stylesheet" href="./score.css?v=371">
 <script defer src="./match.js?v=360"></script>
 <script defer src="./ranking.js?v=370"></script>
 <script defer src="./score.js?v=370"></script>
-<script defer src="./live.js?v=350"></script>
+<script defer src="./live.js?v=371"></script>
 </head>
-<body data-mode="score" data-build="3.7.0">
+<body data-mode="score" data-build="3.7.1">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></symbol>
@@ -27,7 +27,7 @@
 </defs></svg>
 <main>
 <header>
- <div class="brand"><div class="overline"><img src="./assets/sheep.svg" alt=""> ESTACION <b>音の駅</b></div><h1><img id="logo" src="./assets/kaien-logo.webp" alt="開演パズル" width="880" height="235" fetchpriority="high"><span hidden>開演パズル</span></h1></div>
+ <div class="brand"><div class="overline"><img src="./assets/sheep.svg" alt=""> ESTACION <b>音の駅</b></div><h1><img id="logo" src="./assets/kaien-logo.webp?v=371" alt="エスタシオンパズル" width="1100" height="245" fetchpriority="high"><span hidden>エスタシオンパズル</span></h1></div>
  <button class="circle" id="sound" aria-pressed="false" aria-label="音を入れる"><svg><use href="#speaker"/></svg></button>
  <button class="circle" id="help" aria-label="遊び方と音量">?</button>
 </header>
@@ -54,7 +54,7 @@
    <button id="retry" hidden>もう一度遊ぶ</button></div>
   </div>
  </div>
- <div id="board" aria-label="開演パズルの盤面" role="group"></div>
+ <div id="board" aria-label="エスタシオンパズルの盤面" role="group"></div>
  <div id="burst" aria-hidden="true"></div>
  <div id="finish" hidden>
   <div class="ticket"><small>ESTACION　✦　新春ライブ</small><h2 id="bravo"></h2><p id="result"></p>
@@ -99,7 +99,7 @@
  <div class="rankChoices"><button id="reloadRanks">更新</button><button id="closeRanks">閉じる</button></div>
 </dialog>
 <dialog id="rules">
- <button id="close" aria-label="閉じる">×</button><h2>開演パズル</h2>
+ <button id="close" aria-label="閉じる">×</button><h2>エスタシオンパズル</h2>
  <section id="scoreHelp">
   <p>隣の駒とスワイプで交換。2つを順にタップしても動かせます。縦か横に同じ絵を3個以上そろえて、60秒で最高点をめざそう！</p>
   <p>4個で一列を消す矢印、5個以上や交差で縦横を消す十字が誕生。隣と交換するか、ほかの駒と一緒に消すと発動します。</p>
@@ -116,6 +116,6 @@
  </section>
  <label>音量<input type="range" id="volume" min="0" max="100" value="52"><output id="amount">52%</output></label>
  <label id="vibration" hidden>振動<input type="checkbox" id="buzz"></label>
- <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.7.0</small>
+ <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.7.1</small>
 </dialog>
 </body></html>

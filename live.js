@@ -4,13 +4,13 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const {levels,step,solve}=Puzzle;
   const pieces=[
-    ['sheep-a-large','ピンクの羊','ハート','#f52354','M12 22C-9 8 7-3 12 6C17-3 33 8 12 22Z'],
-    ['sheep-b-large','クリームの羊','三日月','#8739e6','M16 2A10.4 10.4 0 1 0 22 17A10.4 10.4 0 0 1 16 2Z'],
-    ['child-a-large','クローバーの仲間','クローバー','#009c64','M12 5C1-6-6 7 5 12C-6 17 1 30 12 19C23 30 30 17 19 12C30 7 23-6 12 5Z'],
-    ['child-b-large','音符の仲間','音符','#de3c9d','M10 3L21 1V15A4.1 3.6 0 1 1 18 12V6L11 8V18A4.6 4 0 1 1 8 14V4Z'],
-    ['story-trio','ピンクの輪の3人','星','#ffac00','M12 1L15.4 8 23 9 17.5 14.6 19 22 12 18.4 5 22 6.5 14.6 1 9 8.6 8Z'],
-    ['story-solo','親指物語・ひとり','ダイヤ','#166cdb','M12 1L22 12 12 23 2 12Z'],
-    ['member-c-large','三角の仲間','三角','#ff6022','M12 2L23 21H1Z']
+    ['sheep-a-large','ピンクの羊','ハート','#f20b69','M12 22C-9 8 7-3 12 6C17-3 33 8 12 22Z'],
+    ['sheep-b-large','クリームの羊','三日月','#7925df','M16 2A10.4 10.4 0 1 0 22 17A10.4 10.4 0 0 1 16 2Z'],
+    ['child-a-large','クローバーの仲間','クローバー','#08b44c','M12 7C11 -1 1 -1 1 6Q1 11 8 12C-2 13 -1 23 6 23Q11 23 12 16Q13 23 18 23C25 23 26 13 16 12Q23 11 23 6C23 -1 13 -1 12 7Z'],
+    ['child-b-large','音符の仲間','音符','#ffda00','M10 3L21 1V15A4.1 3.6 0 1 1 18 12V6L11 8V18A4.6 4 0 1 1 8 14V4Z'],
+    ['story-trio','ピンクの輪の3人','星','#06d4e0','M12 1L15.4 8 23 9 17.5 14.6 19 22 12 18.4 5 22 6.5 14.6 1 9 8.6 8Z'],
+    ['story-solo','親指物語・ひとり','ダイヤ','#0654d6','M12 1L22 12 12 23 2 12Z'],
+    ['member-c-large','三角の仲間','三角','#ff5807','M12 2L23 21H1Z']
   ];
   const dirs=['上','右','下','左'], arrows=['↑','→','↓','←'], dx=[0,1,0,-1], dy=[-1,0,1,0];
   const board=$('board'), game=$('game'), stages=$('stages');
@@ -75,7 +75,7 @@
     return '<span class="portrait"><img draggable="false" src="./assets/sheep-a-large.png" alt=""><svg class="cloth" viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" d="'+fabric+'"/></svg></span>';
   }
   const image=k=>k===0?pinkSheep():k===4?'<span class="trio"><img draggable="false" alt="" src="./assets/story-trio.png?v=342"></span>':'<img draggable="false" alt="" src="./assets/'+pieces[k][0]+'.png">';
-  const mark=k=>'<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="'+pieces[k][4]+'"/></svg>';
+  const mark=k=>'<svg class="mark" data-symbol="'+k+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+pieces[k][4]+'"/></svg>';
   let cells=[],actors=[],scene;
   const cell=p=>cells[p];
   // The input grid stays in place. Each image lives on one compositor surface
