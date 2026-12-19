@@ -1,0 +1,74 @@
+body[data-mode="score"] :is(.marquee,#board,#finish,#burst,nav,#stageControls,#stageHelp),
+body[data-mode="stage"] :is(#stats,#playfield,#scoreControls,#scoreHelp){display:none!important}
+#stageControls{gap:5px}
+#stageControls button{font-size:clamp(12px,3.3vw,15px);gap:2px;white-space:nowrap}
+#stageControls button svg{width:15px}
+#stageControls #toScore,#toStage{color:#fff3bf;background:linear-gradient(#394870,#191f46);border:1.5px solid #ffdc83;box-shadow:0 4px #0b0b24,inset 0 -2px #141832}
+#stats{height:74px;position:relative;display:grid;grid-template-columns:23% 54% 23%;align-items:center;justify-items:center;z-index:1;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+#stats strong,#finalScore{font-family:"Arial Rounded MT Bold","Arial",sans-serif;font-weight:1000;line-height:1.05}
+#points{line-height:1.1;text-shadow:0 2px #5c0a2a}
+#points small{font-size:clamp(11px,3.1vw,14px);color:#ffefaf;letter-spacing:.14em}
+#points strong{display:block;color:#fff8cf;font-size:clamp(29px,8.9vw,40px);text-shadow:0 2px #e17d18,0 4px #741423,0 0 14px #ffa127a3}
+.sideStat{width:85%;margin-top:10px;padding:3px 0 4px;line-height:1.15;font-size:12px;border-radius:10px;background:linear-gradient(#971231,#601038);box-shadow:0 2px #781024,inset 0 0 0 1.5px #ffda71;text-shadow:0 1px 2px #401023}
+.sideStat span{display:block;color:#fff296}
+.sideStat strong{font-size:clamp(21px,6.3vw,28px)}
+.sideStat span.low{color:white;background:#e31c1f;border-radius:7px;margin:0 2px}
+#playfield{position:relative;aspect-ratio:1;box-shadow:0 0 0 2px #992827,0 0 0 3.5px #ffcd55;border-radius:11px;background:radial-gradient(circle,#82345266,#291338aa),var(--waves) center/42px 21px,#422345}
+#matrix,#effects,#summary{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+#matrix{touch-action:none;-webkit-touch-callout:none;isolation:isolate}
+.gem{position:absolute;top:0;left:0;width:calc(100% / 6);height:calc(100% / 6);touch-action:none;will-change:transform;backface-visibility:hidden}
+.gem:focus-visible{outline-offset:-3px}
+.gem .piece{inset:5% 6% 8% 4%;box-shadow:0 2px 0 #c58c70,inset 0 0 0 2px var(--tone),inset 0 -4px 1px #e5cbb3}
+.gem .piece .badge{top:-3%;right:-5%;width:34%;box-shadow:0 0 0 1.5px var(--tone),0 1px 3px #1d0c28}
+.gem .piece .trio{inset:10% 10% 4% 4%}
+.gem.chosen,.gem.suggested{z-index:2}
+.gem:is(.chosen,.suggested,.leading) .piece{outline:2.5px solid #fff897;box-shadow:0 0 0 4px #f2771a,0 0 18px #ffb600,inset 0 0 0 2px var(--tone);background:#fff49d}
+.gem.leading{z-index:8}
+.gem.trailing{z-index:5}
+.gem.leading .piece{transform:scale(1.07)}
+.gem .spark{position:absolute;display:grid;place-items:center;left:-4%;bottom:-6%;width:44%;aspect-ratio:1;border-radius:32%;background:linear-gradient(#4539af,#261445);box-shadow:0 0 0 1px #fff9ab,0 1px 4px #270038}
+.spark svg,.swapGuide svg:first-child{stroke:#fff282;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none;width:92%}
+.gem .piece:has(.spark){background:linear-gradient(140deg,#ffcc4b,#ffffaa 60%,#ffab40);outline:1.5px solid #fff58d}
+#effects{pointer-events:none;z-index:10}
+.swapGuide{position:absolute;transform:translate(-50%,-50%);width:9%;aspect-ratio:1;display:grid;place-items:center;background:#e12a28;border-radius:50%;box-shadow:0 0 0 2px white,0 2px 8px #3e0825}
+.swapGuide.vertical svg:first-child{transform:rotate(90deg)}
+.swapGuide svg:first-child{stroke:white;width:83%}
+.finger{position:absolute;top:62%;left:25%;width:117%;animation:slideHand 1.25s ease-in-out 4 both;filter:drop-shadow(0 2px 2px #60153077)}
+.vertical .finger{animation-name:slideDown;left:55%;top:30%}
+@keyframes slideHand{0%,15%{transform:translateX(-75%)}85%,100%{transform:translateX(75%)}}
+@keyframes slideDown{0%,15%{transform:translateY(-70%)}85%,100%{transform:translateY(70%)}}
+.gem.popping .piece{animation:plink .14s ease-in both}
+.gem.born .piece{animation:born .28s ease-out both}
+@keyframes plink{0%{transform:scale(1)}30%{transform:scale(1.09);filter:brightness(1.4)}100%{transform:scale(.2) rotate(8deg);opacity:0}}
+@keyframes born{40%{transform:scale(1.2);filter:brightness(1.5)}}
+.beam{position:absolute;background:linear-gradient(#ffd324,white 45% 55%,#ffd324);box-shadow:0 0 13px 4px gold;animation:sweep .29s ease-out both}
+.beam.across{left:0!important;width:100%;height:3%;margin-top:-1.5%}
+.beam.down{top:0!important;width:3%;height:100%;margin-left:-1.5%;background:linear-gradient(90deg,#ffd324,white 45% 55%,#ffd324)}
+@keyframes sweep{0%{opacity:.6;transform:scale(.3)}40%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.popPoints{position:absolute;color:#fffbb1;-webkit-text-stroke:3px #891731;paint-order:stroke fill;text-shadow:0 3px 3px #3f102c;font:bold clamp(20px,6vw,28px) Arial;transform:translate(-50%,-50%);animation:popUp .48s ease-out both}
+@keyframes popUp{0%{transform:translate(-50%,-15%) scale(.6)}28%{transform:translate(-50%,-48%) scale(1.18)}80%{opacity:1}100%{transform:translate(-50%,-125%);opacity:0}}
+#meter,#meter span{display:flex;align-items:center;gap:5px}
+#meter{justify-content:space-between;font-size:clamp(12px,3.4vw,16px);padding:0 6px;margin:15px 0 8px;min-height:36px;font-weight:800;text-shadow:0 2px 2px #0d0b29}
+#meter svg{width:22px;fill:#ffcf4a}
+#best{font:bold clamp(18px,5.2vw,24px) Arial;color:#ffdf70}
+#gain{color:#fff7bd;letter-spacing:.035em}
+#toStage{flex:1.36;gap:8px}
+#toStage span{font:24px/1 Arial;color:#ffd679}
+#suggest{background:linear-gradient(#ff6234,#ce172b);color:#fffceb;border:2px solid #ffdf83;box-shadow:0 4px #931429,inset 0 -2px #b62531}
+#summary{display:grid;place-items:center;z-index:11;padding:6%;background:#211337bd}
+#finalScore{font-size:clamp(28px,8vw,44px);color:#c12a1b}
+#details{font-weight:bold;font-size:clamp(12px,3.1vw,15px)}
+#scoreHelp p{margin:.7em 0}
+@media(max-height:730px),(max-width:350px){
+ #stats{height:60px}
+ .sideStat{font-size:11px;margin-top:5px}
+ #meter{min-height:32px;margin:11px 0 6px}
+}
+@media(max-width:350px){
+ #stageControls svg{display:none}
+ #stageControls button{font-size:12px}
+ #meter{padding:0 2px}
+}
+@media(prefers-reduced-motion:reduce){.finger{display:none}.gem.leading .piece{transform:none}.gem.popping .piece{background:#fff886}}
+#effects .popPoints{left:clamp(13%,var(--at),87%)!important}
+#summary .ticket{padding-block:6%}

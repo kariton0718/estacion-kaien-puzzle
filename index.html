@@ -10,9 +10,12 @@
 <link rel="stylesheet" href="./live.css?v=342">
 <script defer src="./rules.js?v=340"></script>
 <script defer src="./music.js?v=340"></script>
-<script defer src="./live.js?v=342"></script>
+<link rel="stylesheet" href="./score.css?v=350">
+<script defer src="./match.js?v=350"></script>
+<script defer src="./score.js?v=350"></script>
+<script defer src="./live.js?v=350"></script>
 </head>
-<body data-build="3.4.2">
+<body data-mode="score" data-build="3.5.0">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></symbol>
@@ -28,9 +31,23 @@
  <button class="circle" id="help" aria-label="遊び方と音量">?</button>
 </header>
 <section id="venue" aria-label="新春ライブ">
+ <div id="stats">
+  <div class="sideStat">残り<span><strong id="turns">30</strong> 手</span></div>
+  <div id="points"><small>スコアアタック</small><strong id="total">0</strong></div>
+  <div class="sideStat">連鎖<span><strong id="chain">0</strong> 回</span></div>
+ </div>
  <div class="marquee"><b>新春ライブ</b><div id="cast"></div><div id="left" aria-live="polite"></div></div>
 </section>
 <div id="game">
+ <div id="playfield">
+  <div id="matrix" role="group" aria-label="スコアアタック 6×6"></div>
+  <div id="effects" aria-hidden="true"></div>
+  <div id="summary" hidden>
+   <div class="ticket"><small>30手　✦　スコアアタック</small><h2 id="record"></h2>
+   <strong id="finalScore"></strong><p id="details"></p>
+   <button id="retry">もう一度遊ぶ</button></div>
+  </div>
+ </div>
  <div id="board" aria-label="開演パズルの盤面" role="group"></div>
  <div id="burst" aria-hidden="true"></div>
  <div id="finish" hidden>
@@ -38,8 +55,19 @@
   <button id="next"></button><button id="recover" hidden>1手戻す</button><button id="listen" hidden>♪ 太陽の雫を聴く</button></div>
  </div>
 </div>
+<section id="scoreControls" aria-label="スコアと操作">
+ <div id="meter">
+  <span><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M4 17 1 5l8 5 5-9 5 9 8-5-3 12ZM4 19h20v3H4Z"/></svg> ベスト <strong id="best">0</strong></span>
+  <strong id="gain" aria-live="polite"></strong>
+ </div>
+ <div class="actions">
+  <button id="suggest"><svg><use href="#hint-icon"/></svg>ヒント</button>
+  <button id="toStage">ステージで遊ぶ <span>›</span></button>
+ </div>
+</section>
 <nav aria-label="ステージを選ぶ"><button id="page" aria-controls="stages"></button><div id="stages"></div><div id="counter"><small id="current"></small><span id="steps" aria-live="polite"></span></div></nav>
-<div class="actions">
+<div id="stageControls" class="actions">
+ <button id="toScore">‹ スコア</button>
  <button id="undo"><svg><use href="#undo-icon"/></svg>1手戻す</button>
  <button id="reset"><svg><use href="#reset-icon"/></svg>やり直す</button>
  <button id="hint"><svg><use href="#hint-icon"/></svg>ヒント</button>
@@ -48,13 +76,21 @@
 </main>
 <dialog id="rules">
  <button id="close" aria-label="閉じる">×</button><h2>開演パズル</h2>
+ <section id="scoreHelp">
+  <p>隣の駒とスワイプで交換。2つを順にタップしても動かせます。縦か横に同じ絵を3個以上そろえて、30手で最高点をめざそう！</p>
+  <p>4個で一列を消す矢印、5個以上や交差で縦横を消す十字が誕生。隣と交換するか、ほかの駒と一緒に消すと発動します。</p>
+  <p>1個10点。特殊駒の誕生で40点、発動で60点、同時にそろえた2列目から各30点を加算。連鎖でその回の得点が2倍、3倍…に！</p>
+  <p>消えない交換と自動シャッフルは手数を使いません。自己記録はこの端末に保存されます。</p>
+ </section>
+ <section id="stageHelp">
  <p>駒を上下左右にスワイプ。1回で1マス進みます。駒をタップして隣のマスを押すか、矢印キーでも動かせます。</p>
  <p>同じマークのゲートに入ると、仲間が舞台へ。全員がそろえば開演です。順番は自由です。</p>
  <p>ほかの駒と壁は通れません。違うゲートは通過できます。駒を選ぶと、その駒のゲートが光ります。</p>
  <p>動いた分だけ手数を使います。「1手戻す」で手数も戻ります。時間制限はありません。</p>
  <p>迷ったら「ヒント」で次の1手を確認できます。</p>
+ </section>
  <label>音量<input type="range" id="volume" min="0" max="100" value="52"><output id="amount">52%</output></label>
  <label id="vibration" hidden>振動<input type="checkbox" id="buzz"></label>
- <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.4.2</small>
+ <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.5.0</small>
 </dialog>
 </body></html>

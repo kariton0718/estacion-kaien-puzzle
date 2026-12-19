@@ -297,7 +297,7 @@
       if(closing){
         $('finish').classList.remove('landing');
         if(state.every(p=>p<0)){
-          animate(document.querySelector('.ticket'),[{opacity:0,transform:'scale(.78)'},{opacity:1,transform:'scale(1.04)'},{transform:'none'}],320);
+          animate(document.querySelector('#finish .ticket'),[{opacity:0,transform:'scale(.78)'},{opacity:1,transform:'scale(1.04)'},{transform:'none'}],320);
         }
         if(keyboard)($('recover').hidden?$('next'):$('recover')).focus({preventScroll:true});
       }
@@ -423,9 +423,9 @@
     const b=e.target.closest('.cell');
     if(e.detail===0&&b&&$('finish').hidden){dismissDemo();tap(+b.dataset.pos,true);}
   });
-  document.addEventListener('pointerdown',()=>{dismissDemo();message();},true);
+  document.addEventListener('pointerdown',()=>{if(document.body.dataset.mode==='stage'){dismissDemo();message();}},true);
   document.addEventListener('keydown',e=>{
-    if($('rules').open||drag||!$('finish').hidden)return;
+    if(document.body.dataset.mode!=='stage'||$('rules').open||drag||!$('finish').hidden)return;
     const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);
     if(d<0||e.altKey||e.ctrlKey||e.metaKey)return;
     const i=selection??Number(document.activeElement.dataset.piece);
@@ -445,7 +445,7 @@
   $('reset').onclick=()=>{dismissDemo();start(stage);};
   $('hint').onclick=hint;
   $('next').onclick=()=>start(state.some(p=>p>=0)?stage:(stage+1)%levels.length);
-  $('help').onclick=()=>{cancelDrag();dismissDemo();$('rules').showModal();};
+  $('help').onclick=()=>{cancelDrag();if(document.body.dataset.mode==='stage')dismissDemo();$('rules').showModal();};
   $('close').onclick=()=>$('rules').close();
   document.addEventListener('visibilitychange',cancelDrag);
   window.addEventListener('blur',cancelDrag);
@@ -472,5 +472,16 @@
       if(button.contains(document.elementFromPoint(e.clientX,e.clientY)))button.click();
     });
   }
-  start(0);
+  const score=ScoreAttack({pieces,mark,image,tactile,reduced});
+  $('toStage').onclick=()=>{
+    if(!score.leave())return;
+    document.body.dataset.mode='stage';
+    if(stage===undefined)start(0);
+    else music.show(!state.some(p=>p>=0));
+  };
+  $('toScore').onclick=()=>{
+    cancelDrag();clearGuide();message();
+    document.body.dataset.mode='score';
+    score.enter();
+  };
 })();
