@@ -2,7 +2,7 @@
 function ScoreAttack({pieces,mark,image,tactile,reduced}){
   const {N,size,x,y,kind,power,adjacent}=Match;
   const $=id=>document.getElementById(id), grid=$('matrix'), fx=$('effects');
-  const key='kaien.score.v1', tutorial='kaien.match.demo';
+  const key='kaien.time120.v1', tutorial='kaien.match.demo';
   const fmt=n=>n.toLocaleString('ja-JP');
   const active=()=>document.body.dataset.mode==='score';
   function read(){
@@ -12,7 +12,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     }catch{return [0,0,0];}
   }
   let [best,longest,plays]=read();
-  let b,tiles,turns,points,depth,peak,selected,drag,busy,demo=true;
+  let b,tiles,points,depth,peak,selected,drag,busy,demo=true;
   try{demo=!localStorage.getItem(tutorial);}catch{}
   const symbols=['','横一列','縦一列','十字'];
   function stamp(el,t,i){
@@ -58,15 +58,52 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
       requestAnimationFrame(tick);
     });
   }
+  const duration=120000, runKey=key+'.run';
+  let deadline=0,monoEnd=0,remaining=duration,tickId,finished=false;
+  function saveRun(board=b,score=points,chain=depth,max=peak){
+    if(!deadline||finished)return;
+    try{sessionStorage.setItem(runKey,JSON.stringify({deadline,board,score,chain,max}));}catch{}
+  }
+  function restoreRun(){
+    try{
+      const r=JSON.parse(sessionStorage.getItem(runKey));
+      if(r&&Number.isSafeInteger(r.deadline)&&Array.isArray(r.board)&&r.board.length===size&&
+         r.board.every(t=>Number.isInteger(t)&&t>=0&&power(t)<=3&&Match.cast.includes(kind(t)))&&
+         [r.score,r.chain,r.max].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+         !Match.runs(r.board).length&&Match.moves(r.board,true).length)return r;
+    }catch{}
+    return null;
+  }
+  // Deadline survives a suspended tab. The monotonic clock also guards clock rollback.
+  function syncTime(){
+    clearTimeout(tickId);
+    if(deadline)remaining=Math.max(0,Math.min(remaining,deadline-Date.now(),monoEnd-performance.now()));
+    const seconds=Math.ceil(remaining/1000);
+    $('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    $('timer').parentNode.classList.toggle('low',seconds<=10);
+    if(!remaining){
+      cancel();grid.inert=true;$('suggest').disabled=true;
+      if(!busy&&!finished)end();
+      return false;
+    }
+    if(deadline)tickId=setTimeout(syncTime,Math.ceil(remaining-(seconds-1)*1000));
+    return true;
+  }
+  function begin(){
+    if(!active()||finished||busy)return false;
+    if(!deadline){
+      deadline=Date.now()+duration;monoEnd=performance.now()+duration;
+      saveRun();
+    }
+    return syncTime();
+  }
   function stats(){
-    $('turns').textContent=turns;
-    $('turns').parentNode.classList.toggle('low',turns<=5);
     $('total').textContent=fmt(points);
     $('chain').textContent=depth;
     $('best').textContent=fmt(best);
   }
   function hint(){
-    if(busy||!turns||drag)return;
+    if(busy||finished||drag)return;
     select(-1);hideGuide();
     const rank=([a,c,m])=>m.fire.length*8+m.lines.reduce((v,l)=>v+l.cells.length+(l.cells.length>=4?20:0),0)-Math.abs(x(a)-2.5)*.05-Math.abs(y(a)-2.5)*.05;
     const [a,c]=Match.moves(b).sort((u,v)=>rank(v)-rank(u))[0];
@@ -89,16 +126,20 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     selected=i;
     if(tiles[i])tiles[i].classList.add('chosen');
   }
-  function start(){
+  function start(run=null){
     hideGuide();grid.replaceChildren();fx.replaceChildren();
-    turns=30;points=depth=peak=0;selected=-1;drag=null;busy=false;
-    b=Match.fresh();tiles=b.map(tile);
+    finished=false;deadline=run?.deadline||0;remaining=duration;
+    monoEnd=performance.now()+Math.min(duration,deadline-Date.now());
+    points=run?.score||0;depth=run?.chain||0;peak=run?.max||0;selected=-1;drag=null;busy=false;
+    b=run?.board||Match.fresh();tiles=b.map(tile);
     $('summary').hidden=true;grid.inert=false;
     $('gain').textContent='';$('suggest').disabled=false;
     grid.setAttribute('aria-busy','false');
-    music.show(false);stats();if(demo)hint();
+    music.show(false);stats();syncTime();if(demo&&!run)hint();
   }
   function end(){
+    finished=true;hideGuide();select(-1);
+    try{sessionStorage.removeItem(runKey);}catch{}
     const [old,run,count]=read();
     const record=points>Math.max(old,best);
     best=Math.max(best,old,points);longest=Math.max(run,longest,peak);plays=Math.max(count,plays)+1;
@@ -108,9 +149,10 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     $('finalScore').textContent=fmt(points)+' 点';
     $('details').textContent='最大 '+peak+' 連鎖　／　自己記録 '+longest+' 連鎖';
     $('summary').hidden=false;
-    music.play('finale');music.show(true);
+    if(!active())return;
+    if(!document.hidden)music.play('finale');music.show(true);
     if(!reduced.matches)$('summary').firstElementChild.animate?.([{transform:'scale(.85)'},{transform:'scale(1.03)',offset:.7},{transform:'none'}],235);
-    $('retry').focus({preventScroll:true});
+    if(!document.hidden&&!$('rules').open)$('retry').focus({preventScroll:true});
   }
   function effect(cls,i,text,life=480){
     const e=document.createElement('span');
@@ -148,9 +190,8 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     await glide(paths,175,true);
     for(const el of tiles)el.classList.remove('born');
   }
-  async function refresh(){
+  async function refresh({next,order}){
     $('gain').textContent='シャッフル！';
-    const {next,order}=Match.shuffle(b);
     b=next;
     if(order){
       const old=tiles;
@@ -162,14 +203,29 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
   }
   function lock(on){
     busy=on;grid.setAttribute('aria-busy',String(on));
-    $('suggest').disabled=on||turns===0;
+    $('suggest').disabled=on||!remaining;
     $('toStage').disabled=on;
+    if(!on)syncTime();
   }
   async function exchange(a,c,dx=0,dy=0){
-    if(busy||!turns||!active())return;
+    if(!begin())return;
     lock(true);hideGuide();select(-1);
     const one=tiles[a],two=tiles[c],m=Match.move(b,a,c);
     one.classList.add('leading');two.classList.add('trailing');
+    // Commit the accepted move before animation. Even a reload in mid-cascade
+    // restores its settled score and original deadline, never a partial board.
+    const waves=[];
+    let shuffle;
+    if(m){
+      let {lines,priority,fire,next}=m,score=points;
+      while(lines.length||fire.length){
+        const r=Match.wave(next,lines,fire,priority,waves.length+1);
+        waves.push({r,lines});score+=r.points;next=r.next;
+        lines=Match.runs(next);fire=[];priority=[];
+      }
+      if(!Match.moves(next,true).length)shuffle=Match.shuffle(next);
+      saveRun(shuffle?.next||next,score,waves.length,Math.max(peak,waves.length));
+    }
     await glide([[one,x(a)+dx,y(a)+dy,c],[two,x(c)-dx,y(c)-dy,a]],115);
     if(!m){
       music.play('block');$('gain').textContent='もう一度！';
@@ -178,18 +234,14 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     one.classList.remove('leading');two.classList.remove('trailing');
     if(!m){lock(false);return;}
     b=m.next;tiles[a]=two;tiles[c]=one;stamp(one,b[c],c);stamp(two,b[a],a);
-    turns--;depth=0;stats();music.play('tap');tactile(!!m.fire.length);
-    let {lines,priority,fire}=m;
-    while(lines.length||fire.length){
+    depth=0;stats();music.play('tap');tactile(!!m.fire.length);
+    for(const {r,lines} of waves){
       depth++;peak=Math.max(peak,depth);
-      const r=Match.wave(b,lines,fire,priority,depth);
       points+=r.points;stats();flash(r,lines);
       await delay(reduced.matches?38:r.blasts.size?190:134);
       await settle(r);
-      lines=Match.runs(b);fire=[];priority=[];
     }
-    if(turns&&!Match.moves(b,true).length)await refresh();
-    if(!turns)end();
+    if(shuffle&&syncTime())await refresh(shuffle);
     lock(false);
   }
   function tap(i){
@@ -216,7 +268,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
   }
   grid.addEventListener('pointerdown',e=>{
     const el=e.target.closest('.gem');
-    if(!el||!e.isPrimary||e.button!==0||busy||!turns||drag)return;
+    if(!el||!e.isPrimary||e.button!==0||drag||!begin())return;
     if(demo){demo=false;try{localStorage.setItem(tutorial,'1');}catch{}}
     hideGuide();music.play('tap');
     drag={a:+el.dataset.at,c:-1,id:e.pointerId,x:e.clientX,y:e.clientY,unit:grid.getBoundingClientRect().width/N};
@@ -233,6 +285,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
   grid.addEventListener('pointerup',e=>{
     const d=drag;if(!d||d.id!==e.pointerId)return;
     const {j,t,dx,dy}=direction(d,e);
+    if(!syncTime())return;
     drag=null;resetPreview(d);
     if(t<.24)tap(d.a);
     else if(j>=0)exchange(d.a,j,dx,dy);
@@ -242,24 +295,27 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
   window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',cancel);
   grid.addEventListener('click',e=>{
     const el=e.target.closest('.gem');
-    if(el&&e.detail===0&&!drag&&!busy&&turns)tap(+el.dataset.at);
+    if(el&&e.detail===0&&!drag&&begin())tap(+el.dataset.at);
   });
   grid.addEventListener('keydown',e=>{
     const i=+e.target.dataset.at;
     const delta={ArrowUp:-N,ArrowDown:N,ArrowLeft:-1,ArrowRight:1}[e.key];
-    if(!delta||busy||!turns||drag)return;
+    if(!delta||drag||!begin())return;
     e.preventDefault();
     if(adjacent(i,i+delta)){
       if(selected===i)exchange(i,i+delta);
       else tiles[i+delta].focus({preventScroll:true});
     }
   });
-  $('suggest').onclick=hint;
-  $('retry').onclick=()=>{if(!turns&&!busy)start();};
+  $('suggest').onclick=()=>{if(!drag&&begin())hint();};
+  $('retry').onclick=()=>{if(finished&&!busy)start();};
   $('help').addEventListener('click',cancel);
-  start();
+  start(restoreRun());
+  document.addEventListener('visibilitychange',syncTime);
+  window.addEventListener('pageshow',syncTime);
+  window.addEventListener('focus',syncTime);
   return {
     leave(){if(busy)return false;cancel();select(-1);hideGuide();return true;},
-    enter(){music.show(!turns);stats();}
+    enter(){syncTime();music.show(finished);stats();}
   };
 }

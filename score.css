@@ -72,3 +72,6 @@ body[data-mode="stage"] :is(#stats,#playfield,#scoreControls,#scoreHelp){display
 @media(prefers-reduced-motion:reduce){.finger{display:none}.gem.leading .piece{transform:none}.gem.popping .piece{background:#fff886}}
 #effects .popPoints{left:clamp(13%,var(--at),87%)!important}
 #summary .ticket{padding-block:6%}
+
+.sideStat #timer{font-size:clamp(19px,5.9vw,27px);font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer{display:inline-block;min-width:2.3em}

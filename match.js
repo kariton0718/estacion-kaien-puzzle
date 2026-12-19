@@ -2,6 +2,8 @@
 // Six by six. A tile is its cast index + 7 * power (0, row, column, cross).
 const Match = (() => {
   const N=6, size=N*N, K=7;
+  // Keep the stage art indices and power encoding. Star (4) is stage-only.
+  const cast=[0,1,2,3,5,6];
   const kind=t=>t%K, power=t=>Math.floor(t/K), x=i=>i%N, y=i=>Math.floor(i/N);
   const adjacent=(a,b)=>a>=0&&b>=0&&a<size&&b<size&&Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b))===1;
   const swap=(b,i,j)=>{[b[i],b[j]]=[b[j],b[i]];};
@@ -44,11 +46,11 @@ const Match = (() => {
     for(;;){
       const b=[];
       for(let i=0;i<size;i++){
-        const pool=Array.from({length:K},(_,k)=>k).filter(k=>
+        const pool=cast.filter(k=>
           !(x(i)>1&&b[i-1]===k&&b[i-2]===k)&&!(y(i)>1&&b[i-N]===k&&b[i-2*N]===k));
         b.push(pool[random(pool.length)]);
       }
-      if(new Set(b).size!==K)continue;
+      if(new Set(b).size!==cast.length)continue;
       const opts=moves(b);
       if(opts.length>=4&&opts.some(([a,c,m])=>m.lines.some(l=>l.cells.length>=4)))return b;
     }
@@ -98,10 +100,10 @@ const Match = (() => {
         next[dest]=invented.get(i)??b[i];origin[dest]=i;dest-=N;
       }
       const distance=dest+N-col;
-      for(;dest>=0;dest-=N){next[dest]=random(K);origin[dest]=dest-distance;}
+      for(;dest>=0;dest-=N){next[dest]=cast[random(cast.length)];origin[dest]=dest-distance;}
     }
     return {points,hit,blasts,invented,next,origin};
   }
-  return {N,size,kind,power,x,y,adjacent,runs,move,moves,fresh,shuffle,wave};
+  return {N,size,cast,kind,power,x,y,adjacent,runs,move,moves,fresh,shuffle,wave};
 })();
 if(typeof module!=='undefined')module.exports=Match;
