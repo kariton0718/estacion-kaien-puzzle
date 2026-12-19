@@ -2,7 +2,7 @@
 function ScoreAttack({pieces,mark,image,tactile,reduced}){
   const {N,size,x,y,kind,power,adjacent}=Match;
   const $=id=>document.getElementById(id), grid=$('matrix'), fx=$('effects');
-  const key='kaien.time120.v1', tutorial='kaien.match.demo';
+  const key='kaien.time60.v1', tutorial='kaien.match.demo';
   const fmt=n=>n.toLocaleString('ja-JP');
   const active=()=>document.body.dataset.mode==='score';
   function read(){
@@ -58,11 +58,11 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
       requestAnimationFrame(tick);
     });
   }
-  const duration=120000, runKey=key+'.run';
-  let deadline=0,monoEnd=0,remaining=duration,tickId,finished=false;
+  const duration=60000, runKey=key+'.run';
+  let playId,deadline=0,monoEnd=0,remaining=duration,tickId,finished=false;
   function saveRun(board=b,score=points,chain=depth,max=peak){
     if(!deadline||finished)return;
-    try{sessionStorage.setItem(runKey,JSON.stringify({deadline,board,score,chain,max}));}catch{}
+    try{sessionStorage.setItem(runKey,JSON.stringify({playId,deadline,board,score,chain,max}));}catch{}
   }
   function restoreRun(){
     try{
@@ -128,6 +128,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
   }
   function start(run=null){
     hideGuide();grid.replaceChildren();fx.replaceChildren();
+    playId=run?.playId||Ranking.newId();
     finished=false;deadline=run?.deadline||0;remaining=duration;
     monoEnd=performance.now()+Math.min(duration,deadline-Date.now());
     points=run?.score||0;depth=run?.chain||0;peak=run?.max||0;selected=-1;drag=null;busy=false;
@@ -148,11 +149,12 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     $('record').textContent=record?'ベスト更新！':'フィナーレ！';
     $('finalScore').textContent=fmt(points)+' 点';
     $('details').textContent='最大 '+peak+' 連鎖　／　自己記録 '+longest+' 連鎖';
+    Ranking.ask(playId,points);
     $('summary').hidden=false;
     if(!active())return;
     if(!document.hidden)music.play('finale');music.show(true);
     if(!reduced.matches)$('summary').firstElementChild.animate?.([{transform:'scale(.85)'},{transform:'scale(1.03)',offset:.7},{transform:'none'}],235);
-    if(!document.hidden&&!$('rules').open)$('retry').focus({preventScroll:true});
+    if(!document.hidden&&!$('rules').open)$('decline').focus({preventScroll:true});
   }
   function effect(cls,i,text,life=480){
     const e=document.createElement('span');
@@ -160,6 +162,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     e.style.left=(x(i)+.5)*100/N+'%';e.style.setProperty('--at',e.style.left);e.style.top=(y(i)+.5)*100/N+'%';
     fx.append(e);setTimeout(()=>e.remove(),reduced.matches?90:life);
   }
+  let lastBuzz=-Infinity;
   function flash(r,lines){
     for(const [i,p] of r.blasts){
       if(p&1)effect('beam across',i,'',290);
@@ -175,7 +178,11 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
         tiles[j].classList.add('born');
       }else tiles[j].classList.add('popping');
     }
-    music.play(r.blasts.size||depth>1||r.invented.size?'gate':'move');
+    music.play('clear',depth);
+    if(!reduced.matches){
+      grid.animate?.([{transform:'translateX(0)'},{transform:'translateX(-1.7px)'},{transform:'translateX(1.4px)'},{transform:'translateX(-.6px)'},{transform:'translateX(0)'}],116);
+      if(performance.now()-lastBuzz>130){tactile(false);lastBuzz=performance.now();}
+    }
   }
   async function settle(r){
     const paths=[],old=tiles;
@@ -234,7 +241,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     one.classList.remove('leading');two.classList.remove('trailing');
     if(!m){lock(false);return;}
     b=m.next;tiles[a]=two;tiles[c]=one;stamp(one,b[c],c);stamp(two,b[a],a);
-    depth=0;stats();music.play('tap');tactile(!!m.fire.length);
+    depth=0;stats();music.play('tap');
     for(const {r,lines} of waves){
       depth++;peak=Math.max(peak,depth);
       points+=r.points;stats();flash(r,lines);

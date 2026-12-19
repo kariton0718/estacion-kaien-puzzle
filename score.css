@@ -75,3 +75,32 @@ body[data-mode="stage"] :is(#stats,#playfield,#scoreControls,#scoreHelp){display
 
 .sideStat #timer{font-size:clamp(19px,5.9vw,27px);font-variant-numeric:tabular-nums;white-space:nowrap}
 #timer{display:inline-block;min-width:2.3em}
+#scoreControls .actions{gap:5px}
+#scoreControls .actions button{font-size:clamp(12px,3.6vw,16px);gap:3px;white-space:nowrap}
+#scoreControls #toStage{flex:1}
+#scoreControls #ranking{flex:1.35;color:#6f211a;background:linear-gradient(#fff7b1,#ffbc39);border-color:#fff1ab}
+#ranking svg{width:17px}
+#summary{padding:4%}
+#summary .ticket{padding:5% 3%}
+#summary h2{font-size:clamp(21px,6vw,30px);margin:3px 0}
+#summary p{margin:4px 0 8px}
+#askRank p,#savedRank{font-weight:800}
+#askRank p{font-size:clamp(14px,4vw,17px)}
+.rankChoices{display:flex;justify-content:center;gap:9px;position:relative;z-index:1}
+.rankChoices button,#retry{min-height:44px;margin:0;padding:0 12px;font-size:14px;white-space:nowrap;background:linear-gradient(#f34528,#c61623);color:#fffbea;border-radius:13px;box-shadow:0 3px #871c22}
+.rankChoices button:first-child{background:linear-gradient(#444a79,#1c244d);box-shadow:0 3px #101938}
+#retry{position:relative;margin:0 auto;z-index:1}
+.rankPanel{text-align:center;line-height:1.45;padding:20px 14px;max-height:86svh;overscroll-behavior:contain}
+.rankPanel h2{font-size:23px}
+.rankPanel p{font-size:15px;margin:12px 0}
+.rankPanel input{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:5px;padding:5px 10px;border:2px solid #ae6433;border-radius:10px;background:white;color:#291a3c;font:inherit}
+.rankPanel label{display:block;font-size:14px;font-weight:700}
+.rankPanel button{flex:1;max-width:154px;font-size:16px}
+.rankPanel button:disabled{opacity:.65}
+#entryStatus{font-weight:bold;color:#a02322}
+#leaders .rankSub{font-size:14px;margin:4px 0 10px}
+#rankList{max-height:49svh;overflow:auto;list-style:none;padding:0;margin:0 0 14px;text-align:left}
+#rankList li{display:grid;grid-template-columns:2.6em 1fr auto;align-items:center;gap:4px;padding:8px 3px;border-bottom:1px solid #ddbd81;font-size:15px}
+#rankList li span:nth-child(2){overflow-wrap:anywhere}
+#rankList li span:last-child{font-variant-numeric:tabular-nums;font-weight:bold}
+#rankList li.podium{background:linear-gradient(100deg,#ffe285,transparent);color:#9e1e1d;font-weight:900}

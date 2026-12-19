@@ -9,13 +9,14 @@
 <link rel="icon" href="./assets/sheep.svg">
 <link rel="stylesheet" href="./live.css?v=342">
 <script defer src="./rules.js?v=340"></script>
-<script defer src="./music.js?v=340"></script>
-<link rel="stylesheet" href="./score.css?v=360">
+<script defer src="./music.js?v=370"></script>
+<link rel="stylesheet" href="./score.css?v=370">
 <script defer src="./match.js?v=360"></script>
-<script defer src="./score.js?v=360"></script>
+<script defer src="./ranking.js?v=370"></script>
+<script defer src="./score.js?v=370"></script>
 <script defer src="./live.js?v=350"></script>
 </head>
-<body data-mode="score" data-build="3.6.0">
+<body data-mode="score" data-build="3.7.0">
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></symbol>
@@ -32,7 +33,7 @@
 </header>
 <section id="venue" aria-label="新春ライブ">
  <div id="stats">
-  <div class="sideStat">残り<span><strong id="timer" role="timer" aria-label="残り時間">2:00</strong></span></div>
+  <div class="sideStat">残り<span><strong id="timer" role="timer" aria-label="残り時間">1:00</strong></span></div>
   <div id="points"><small>タイムアタック</small><strong id="total">0</strong></div>
   <div class="sideStat">連鎖<span><strong id="chain">0</strong> 回</span></div>
  </div>
@@ -43,9 +44,14 @@
   <div id="matrix" role="group" aria-label="タイムアタック 6×6"></div>
   <div id="effects" aria-hidden="true"></div>
   <div id="summary" hidden>
-   <div class="ticket"><small>タイムアップ　✦　2分間</small><h2 id="record"></h2>
+   <div class="ticket"><small>タイムアップ　✦　60秒</small><h2 id="record"></h2>
    <strong id="finalScore"></strong><p id="details"></p>
-   <button id="retry">もう一度遊ぶ</button></div>
+   <div id="askRank">
+    <p>ランキングに残しますか？</p>
+    <div class="rankChoices"><button id="decline">登録しない</button><button id="accept">登録する</button></div>
+   </div>
+   <p id="savedRank" role="status" hidden></p>
+   <button id="retry" hidden>もう一度遊ぶ</button></div>
   </div>
  </div>
  <div id="board" aria-label="開演パズルの盤面" role="group"></div>
@@ -62,7 +68,8 @@
  </div>
  <div class="actions">
   <button id="suggest"><svg><use href="#hint-icon"/></svg>ヒント</button>
-  <button id="toStage">ステージで遊ぶ <span>›</span></button>
+  <button id="ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h16v2h3v4q0 5-6 5l-3 2v3h4v2H6v-2h4v-3l-3-2Q1 14 1 9V5h3zm0 4H3v2q0 2 2 2L4 7zm16 0-1 4q2 0 2-2V7z"/></svg>ランキング</button>
+  <button id="toStage">ステージ</button>
  </div>
 </section>
 <nav aria-label="ステージを選ぶ"><button id="page" aria-controls="stages"></button><div id="stages"></div><div id="counter"><small id="current"></small><span id="steps" aria-live="polite"></span></div></nav>
@@ -74,13 +81,31 @@
 </div>
 <span id="readout" aria-live="polite"></span><div id="message" role="status"></div>
 </main>
+<dialog id="entry" class="rankPanel" aria-labelledby="entryTitle">
+ <h2 id="entryTitle">ランキング登録</h2>
+ <p>ニックネームと得点が全員に公開されます。実名や連絡先は入れないでください。</p>
+ <form id="entryForm" autocomplete="off">
+  <label for="nickname">ニックネーム（1〜12文字）</label>
+  <input id="nickname" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" required>
+  <p id="entryStatus" role="status"></p>
+  <div class="rankChoices"><button id="cancelEntry" type="button">やめる</button><button type="submit" id="submitRank">公開する</button></div>
+ </form>
+</dialog>
+<dialog id="leaders" class="rankPanel" aria-labelledby="rankTitle">
+ <h2 id="rankTitle">60秒ランキング</h2>
+ <p class="rankSub">みんなの記録　✦　上位20件</p>
+ <p id="rankStatus" role="status"></p>
+ <ol id="rankList"></ol>
+ <div class="rankChoices"><button id="reloadRanks">更新</button><button id="closeRanks">閉じる</button></div>
+</dialog>
 <dialog id="rules">
  <button id="close" aria-label="閉じる">×</button><h2>開演パズル</h2>
  <section id="scoreHelp">
-  <p>隣の駒とスワイプで交換。2つを順にタップしても動かせます。縦か横に同じ絵を3個以上そろえて、2分間で最高点をめざそう！</p>
+  <p>隣の駒とスワイプで交換。2つを順にタップしても動かせます。縦か横に同じ絵を3個以上そろえて、60秒で最高点をめざそう！</p>
   <p>4個で一列を消す矢印、5個以上や交差で縦横を消す十字が誕生。隣と交換するか、ほかの駒と一緒に消すと発動します。</p>
   <p>1個10点。特殊駒の誕生で40点、発動で60点、同時にそろえた2列目から各30点を加算。連鎖でその回の得点が2倍、3倍…に！</p>
   <p>駒に触れるかヒントを押すとスタート。手数は無制限です。ステージに移っても時計は進みます。自己記録はこの端末に保存されます。</p>
+  <p>ランキングは任意参加です。公開を確定した場合だけ、ニックネーム・得点・重複防止用のプレイIDを送信します。同点は同順位で、同点内は登録順に表示します。</p>
  </section>
  <section id="stageHelp">
  <p>駒を上下左右にスワイプ。1回で1マス進みます。駒をタップして隣のマスを押すか、矢印キーでも動かせます。</p>
@@ -91,6 +116,6 @@
  </section>
  <label>音量<input type="range" id="volume" min="0" max="100" value="52"><output id="amount">52%</output></label>
  <label id="vibration" hidden>振動<input type="checkbox" id="buzz"></label>
- <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.6.0</small>
+ <small>♪ 太陽の雫　／　ESTACION 音の駅<br>公開テスト版 3.7.0</small>
 </dialog>
 </body></html>
