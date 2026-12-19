@@ -4,7 +4,7 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const {levels,step,solve}=Puzzle;
   const pieces=[
-    ['sheep-a-large','水色の羊','ハート','#f20b69','M12 22C-9 8 7-3 12 6C17-3 33 8 12 22Z'],
+    ['sheep-a-large','薄ピンクの羊','ハート','#7bceff','M12 22C-9 8 7-3 12 6C17-3 33 8 12 22Z'],
     ['sheep-b-large','クリームの羊','三日月','#7925df','M16 2A10.4 10.4 0 1 0 22 17A10.4 10.4 0 0 1 16 2Z'],
     ['child-a-large','クローバーの仲間','クローバー','#08b44c','M12 7C11 -1 1 -1 1 6Q1 11 8 12C-2 13 -1 23 6 23Q11 23 12 16Q13 23 18 23C25 23 26 13 16 12Q23 11 23 6C23 -1 13 -1 12 7Z'],
     ['child-b-large','音符の仲間','音符','#ffda00','M10 3L21 1V15A4.1 3.6 0 1 1 18 12V6L11 8V18A4.6 4 0 1 1 8 14V4Z'],
@@ -68,13 +68,13 @@
     $('message').textContent=text;
     if(text) feedbackTimer=setTimeout(()=>message(),1600);
   }
-  function skyBlueSheep(){
+  function pinkSheep(){
     const fabric='M28 186L32 19H471V189L498 252L411 269L385 363Q365 450 280 485L220 490Q78 440 88 266L20 265Z '+
     'M207 217C162 237 150 296 153 345Q159 400 194 435Q236 480 292 442Q332 416 346 353Q358 263 304 223Q259 238 207 217Z '+
     'M181 170Q180 155 196 152Q213 154 204 167Q198 177 181 173Z M313 164Q318 156 331 163Q341 172 336 182Q316 188 313 164Z M204 192C201 134 313 135 314 194Q318 239 253 232Q207 228 204 192Z';
     return '<span class="portrait"><img draggable="false" src="./assets/sheep-a-large.png" alt=""><svg class="cloth" viewBox="0 0 512 512" aria-hidden="true"><path fill-rule="evenodd" d="'+fabric+'"/></svg></span>';
   }
-  const image=k=>k===0?skyBlueSheep():k===4?'<span class="trio"><img draggable="false" alt="" src="./assets/story-trio.png?v=342"></span>':'<img draggable="false" alt="" src="./assets/'+pieces[k][0]+'.png">';
+  const image=k=>k===0?pinkSheep():k===4?'<span class="trio"><img draggable="false" alt="" src="./assets/story-trio.png?v=342"></span>':'<img draggable="false" alt="" src="./assets/'+pieces[k][0]+'.png">';
   const mark=k=>'<svg class="mark" data-symbol="'+k+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+pieces[k][4]+'"/></svg>';
   let cells=[],actors=[],scene;
   const cell=p=>cells[p];

@@ -116,7 +116,7 @@ label{gap:12px}label input{flex:1;min-width:0;accent-color:#d73226}
 .slot.lit img{filter:drop-shadow(0 0 4px #ffcf64)}
 .portrait{display:block;position:relative;width:100%;aspect-ratio:1;isolation:isolate;pointer-events:none}
 .portrait img{display:block;width:100%;height:100%;object-fit:contain}
-.cloth{position:absolute;inset:0;width:100%;height:100%;fill:#75dcff;stroke:none;mix-blend-mode:multiply;-webkit-mask:url("./assets/sheep-a-large.png") center/contain no-repeat;mask:url("./assets/sheep-a-large.png") center/contain no-repeat}
+.cloth{position:absolute;inset:0;width:100%;height:100%;fill:#ffbacf;stroke:none;mix-blend-mode:multiply;-webkit-mask:url("./assets/sheep-a-large.png") center/contain no-repeat;mask:url("./assets/sheep-a-large.png") center/contain no-repeat}
 
 dialog{font-size:16px}dialog small{font-size:12px}
 #steps{flex:none;width:5.25em;white-space:nowrap;font-size:14px;letter-spacing:0;font-variant-numeric:tabular-nums;color:#ffdf81;border:1px solid #ffd57580;background:#231d3d;border-radius:12px;padding:7px 0}
@@ -182,3 +182,5 @@ header{position:relative}
 .ticket:after{background:var(--ornament) center/contain no-repeat;bottom:-10px;left:-10px;width:21%;aspect-ratio:1.27}
 @media(max-height:730px),(max-width:350px){#game:after{width:85px;bottom:-6px;height:15px}}
 @media(max-height:745px){body{background-position:center -28px,center,center bottom,center}}
+.badge [data-symbol="0"]{color:#113563}
+#board .gate [data-symbol="0"],#cast [data-symbol="0"]{color:#113563;stroke:#e1f7ff;stroke-width:2.5px;paint-order:stroke fill}
