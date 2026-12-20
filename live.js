@@ -351,7 +351,7 @@
     draw(true);
     travel(i,to,exited,false,keyboard);
     tactile(exited);
-    music.play(!exited?'move':state.every(p=>p<0)?'finale':'gate');
+    music.play(!exited?'move':state.every(p=>p<0)?'stageWin':'gate');
     if(keyboard&&$('finish').hidden)(exited?board.querySelector('[data-piece]'):cell(to)).focus({preventScroll:true});
   }
   function cancelDrag(){

@@ -224,6 +224,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     const waves=[];
     let shuffle;
     if(m){
+      music.play('swap');
       let {lines,priority,fire,next}=m,score=points;
       while(lines.length||fire.length){
         const r=Match.wave(next,lines,fire,priority,waves.length+1);
@@ -241,7 +242,7 @@ function ScoreAttack({pieces,mark,image,tactile,reduced}){
     one.classList.remove('leading');two.classList.remove('trailing');
     if(!m){lock(false);return;}
     b=m.next;tiles[a]=two;tiles[c]=one;stamp(one,b[c],c);stamp(two,b[a],a);
-    depth=0;stats();music.play('tap');
+    depth=0;stats();
     for(const {r,lines} of waves){
       depth++;peak=Math.max(peak,depth);
       points+=r.points;stats();flash(r,lines);
