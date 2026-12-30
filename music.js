@@ -6,7 +6,7 @@ const music=(()=>{
   const tracks=[
     {id:'taiyou',title:'太陽の雫',src:'./assets/taiyou-no-shizuku.m4a',db:0},
     {id:'terminal',title:'ターミナル',src:'./assets/terminal.mp3',db:-2.5},
-    {id:'kimihare',title:'君晴レ',src:'./assets/kimihare.mp3',db:-4.2},
+    {id:'kimihare',title:'君晴レ',src:'./assets/kimihare.mp3?v=1eeb55cf4a91',db:-0.7},
   ];
   let selected=tracks[0],armed=true;
   try{
