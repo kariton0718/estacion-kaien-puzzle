@@ -184,3 +184,27 @@ header{position:relative}
 @media(max-height:745px){body{background-position:center -28px,center,center bottom,center}}
 .badge [data-symbol="0"]{color:#113563}
 #board .gate [data-symbol="0"],#cast [data-symbol="0"]{color:#113563;stroke:#e1f7ff;stroke-width:2.5px;paint-order:stroke fill}
+
+/* Keep the sound controls in the existing header row. */
+#bgm{flex-direction:column;font:800 10px/1.2 sans-serif;letter-spacing:.5px;color:#ffebad}
+#bgm svg{width:19px;height:19px}
+#sound[aria-pressed=false]{--waves:none}
+#sound[aria-pressed=true]{--off:none}
+#speaker .waves{display:var(--waves,inline)}
+#speaker .off{display:var(--off,inline)}
+@media(max-width:385px){header{gap:5px}.overline:before,.overline:after{display:none}.overline{gap:4px;letter-spacing:1px}}
+#playlist{width:min(92vw,345px);padding:18px 20px 22px}
+#playlist h2{text-align:center;font-size:21px}
+#tracks{display:grid;gap:8px;margin:12px 0;max-height:40svh;overflow:auto;padding:3px}
+#tracks button{justify-content:flex-start;text-align:left;gap:10px;padding:9px 12px;border:2px solid #dba967;border-radius:14px;min-height:48px;background:#fffdf4;overflow-wrap:anywhere}
+#tracks button:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #c99c64}
+#tracks [aria-pressed=true]{background:linear-gradient(#fff6b0,#ffcc63);border-color:#c53621;color:#711c2b}
+#tracks [aria-pressed=true]:before{content:"✓";text-align:center;font:900 16px/20px sans-serif;color:white;background:#be211c;border-color:#be211c}
+#playlist label{min-height:44px;font-size:15px;font-weight:bold}
+#mixAmount{min-width:3em;text-align:right}
+#mixLevel{width:45%}
+#audioStatus{margin:4px 0;font-size:13px;text-align:center;color:#8f2533}
+.musicActions{display:flex;gap:10px;margin-top:12px}
+.musicActions button{flex:1;min-height:44px;font-size:15px;color:white;background:linear-gradient(#494d7b,#222950);box-shadow:0 3px #12152e;border-radius:13px}
+#closeBgm{background:linear-gradient(#f94223,#c51626);box-shadow:0 3px #8b2228}
+@media(max-width:345px){.overline{margin-right:4px;font-size:9px;letter-spacing:.8px}.overline b{font-size:10px}}

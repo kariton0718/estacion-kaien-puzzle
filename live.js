@@ -425,7 +425,7 @@
   });
   document.addEventListener('pointerdown',()=>{if(document.body.dataset.mode==='stage'){dismissDemo();message();}},true);
   document.addEventListener('keydown',e=>{
-    if(document.body.dataset.mode!=='stage'||$('rules').open||drag||!$('finish').hidden)return;
+    if(document.body.dataset.mode!=='stage'||$('rules').open||$('playlist').open||drag||!$('finish').hidden)return;
     const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);
     if(d<0||e.altKey||e.ctrlKey||e.metaKey)return;
     const i=selection??Number(document.activeElement.dataset.piece);
